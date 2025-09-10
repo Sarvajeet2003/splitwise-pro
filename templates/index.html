@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goa Trip Expenses</title>
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="stylesheet" href="/static/style.css">
+    <meta name="theme-color" content="#667eea">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-spinner">
+            <i class="fas fa-umbrella-beach"></i>
+        </div>
+        <p>Loading your Goa trip...</p>
+    </div>
+
+    <div class="container" id="main-app">
+        <!-- Header with floating action -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-umbrella-beach"></i> Goa Trip</h1>
+                <p class="header-subtitle">Split expenses with friends</p>
+            </div>
+            <div class="total-spent">
+                <span id="total-amount">₹0</span>
+                <small>Total Spent</small>
+            </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <span id="friends-count">0</span>
+                <small>Friends</small>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-receipt"></i>
+                <span id="expenses-count">0</span>
+                <small>Expenses</small>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-calendar"></i>
+                <span id="days-count">1</span>
+                <small>Days</small>
+            </div>
+        </section>
+
+        <!-- Tabs Navigation -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="expenses">
+                <i class="fas fa-receipt"></i>
+                <span>Expenses</span>
+            </button>
+            <button class="tab-btn" data-tab="friends">
+                <i class="fas fa-user-friends"></i>
+                <span>Friends</span>
+            </button>
+            <button class="tab-btn" data-tab="balances">
+                <i class="fas fa-balance-scale"></i>
+                <span>Balances</span>
+            </button>
+        </nav>
+
+        <!-- Tab Contents -->
+        <div class="tab-content active" id="expenses-tab">
+            <!-- Add Expense Card -->
+            <div class="card expense-form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-plus-circle"></i> Add New Expense</h3>
+                </div>
+                <form id="expense-form" class="expense-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-tag"></i> What for?</label>
+                            <input type="text" id="description" placeholder="e.g., Dinner at beach shack" required>
+                        </div>
+                        <div class="form-group amount-group">
+                            <label><i class="fas fa-rupee-sign"></i> Amount</label>
+                            <input type="number" id="amount" placeholder="0" step="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-wallet"></i> Who paid?</label>
+                        <select id="payer" required>
+                            <option value="">Select who paid</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-users"></i> Split between</label>
+                        <div id="participants-checkboxes" class="participants-grid"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Add Expense
+                    </button>
+                </form>
+            </div>
+
+            <!-- Expenses List -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list"></i> Recent Expenses</h3>
+                    <button class="filter-btn" onclick="toggleFilter()">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                </div>
+                <div id="expenses-list" class="expenses-list"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="friends-tab">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-plus"></i> Add Friends</h3>
+                </div>
+                <div class="add-friend-form">
+                    <div class="form-group">
+                        <input type="text" id="user-name" placeholder="Friend's name">
+                        <button onclick="addUser()" class="btn-secondary">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="users-list" class="users-grid"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="balances-tab">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-calculator"></i> Settlement Summary</h3>
+                </div>
+                <div id="balances" class="balances-list"></div>
+                <div class="settlement-suggestions">
+                    <h4><i class="fas fa-lightbulb"></i> Suggested Payments</h4>
+                    <div id="settlement-plan"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="openQuickAdd()">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Quick Add Modal -->
+    <div id="quick-add-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Quick Add Expense</h3>
+                <button class="close-btn" onclick="closeQuickAdd()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="quick-add-buttons">
+                <button class="quick-btn" onclick="quickExpense('Food', 500)">
+                    <i class="fas fa-utensils"></i>
+                    <span>Food</span>
+                    <small>₹500</small>
+                </button>
+                <button class="quick-btn" onclick="quickExpense('Transport', 200)">
+                    <i class="fas fa-car"></i>
+                    <span>Transport</span>
+                    <small>₹200</small>
+                </button>
+                <button class="quick-btn" onclick="quickExpense('Activities', 1000)">
+                    <i class="fas fa-gamepad"></i>
+                    <span>Activities</span>
+                    <small>₹1000</small>
+                </button>
+                <button class="quick-btn" onclick="quickExpense('Accommodation', 2000)">
+                    <i class="fas fa-bed"></i>
+                    <span>Hotel</span>
+                    <small>₹2000</small>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

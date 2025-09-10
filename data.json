@@ -1,0 +1,14 @@
+{
+  "expenses": [],
+  "users": [
+    "Naman",
+    "Sarvajeeth",
+    "Lakshay",
+    "Ayush",
+    "Aditya"
+  ],
+  "group_info": {
+    "name": "Goa Trip 2025",
+    "created": "2025-09-10T19:03:00"
+  }
+}
